@@ -1,3 +1,4 @@
+use std::io::BufWriter;
 use std::mem::replace;
 
 use pyo3::exceptions::PyRuntimeError;
@@ -14,6 +15,7 @@ use revm_interpreter::primitives::HandlerCfg;
 use revm_interpreter::{gas, CallInputs, CreateInputs, SuccessOrHalt};
 
 use crate::database::DB;
+use crate::pystdout::PySysStdout;
 use crate::utils::pyerr;
 
 /// Calls the EVM with the given context and handler configuration.
@@ -25,7 +27,7 @@ pub(crate) fn call_evm(
     is_message_call: bool,
 ) -> (PyResult<ExecutionResult>, EvmContext<DB>) {
     if tracing {
-        let tracer = TracerEip3155::new(Box::new(crate::pystdout::PySysStdout {}));
+        let tracer = TracerEip3155::new(Box::new(BufWriter::new(PySysStdout {})));
         let mut evm = Evm::builder()
             .with_context_with_handler_cfg(ContextWithHandlerCfg {
                 cfg: handler_cfg,
